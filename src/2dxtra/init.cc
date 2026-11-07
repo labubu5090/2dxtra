@@ -23,6 +23,7 @@
 #include "hooks/play_field_load_hook.h"
 #include "hooks/judge_timing_hook.h"
 #include "hooks/fast_slow_hook.h"
+#include "hooks/smoke_diag.h"
 #include "hooks/attract_randomizer_hook.h"
 #include "features/autoplay.h"
 #include "features/unrandomizer.h"
@@ -164,11 +165,13 @@ namespace iidxtra
 			{
 				if (renderer_hook::install_hook())
 				{
+					smoke::diag("renderer: install_hook success");
 					log::init("Renderer hook installed - press EFFECT twice for the menu");
 					return 0UL;
 				}
 				Sleep(100);
 			}
+			smoke::diag("renderer: install_hook timed out after 90 seconds");
 			return 0UL;
 		}, nullptr, 0, nullptr);
 		if (menu_thread)
