@@ -105,6 +105,9 @@ namespace bm2dx
 		addr->GAME_MODEL[8] = rev;
 
 #ifdef NDEBUG
+		if (addr->SOFT_REV_PATCH == nullptr)
+			return;
+
 		// required for propagating to network calls
 		std::uint8_t bytes[] = { 0xC6, 0x47, 0x05, rev, // mov byte ptr [rdi+05], 45 ('E')
 			                     0x90 };                // nop

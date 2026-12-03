@@ -7,7 +7,7 @@ versions.push_back({
 
     // 2026112400 offsets verified against the local 010 bm2dx.dll in IDA.
     // Unverified hooks remain null to avoid using stale addresses.
-    .SOFT_REV_PATCH           = nullptr, // call reading model[5]
+    .SOFT_REV_PATCH           = base + 0x0092ea49, // call reading model[5]
     .INPUT_POLL_FN            = base + 0x00a53560, // InputManagerIIDX vtable slot 3
 
     .ARENA_PHASE_PATCH        = nullptr,
@@ -35,7 +35,7 @@ versions.push_back({
     .LOAD_CHART_READ_RESULT   = nullptr,
     .CHART_CALC_RADAR_FN      = nullptr,
 
-    .GET_APP_CONFIG           = base + 0x0091c500,
+    .GET_APP_CONFIG           = base + 0x0091c2b0,
     .GET_MUSIC_DATA           = nullptr,
     .LOAD_AUDIO_FN            = nullptr,
     .GET_SOUND_ENTRY_FN       = nullptr,
