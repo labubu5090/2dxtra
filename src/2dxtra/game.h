@@ -417,6 +417,17 @@ namespace bm2dx
     extern play_field_t* play_field;
 	extern std::unordered_map<std::uint32_t, music_entry_t*> music_map;
 
+	// Counters of the chart being played, read through the version's layout.
+	struct play_progress_t
+	{
+		std::int32_t ex_score = 0;
+		std::int32_t note_current = 0;
+		std::int32_t note_total = 0;
+	};
+
+	auto play_progress(int player) -> play_progress_t;
+	auto in_gameplay() -> bool;
+
 	// state setup
 	auto resolve() -> bool;
 	auto set_soft_rev(std::uint8_t rev) -> void;

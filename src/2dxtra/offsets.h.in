@@ -59,6 +59,7 @@ struct offsets
     std::uint8_t* RENDERER_PATCH;         // call nop'd while the swap chain vtable is swapped
     std::uint8_t* APPLY_RANDOM_FN;        // applies the random modifier
     std::uint8_t* DARK_MODE_PATCH;        // branch over the play field draw
+    std::uint8_t* DARK_MODE_GATE;         // branch that skips the game's own dark play frame; nop'd to enable it
     std::uint8_t* MEASURE_PATCH;          // branch over the measure bar draw
     std::uint8_t* BPM_BAR_PATCH;          // start of the pulsing bpm bar draw
     std::uintptr_t BPM_BAR_PATCH_JMP;     // relative jump past that draw
@@ -75,6 +76,7 @@ struct offsets
     std::uint8_t* TIMING_HOOK_FN;         // last chance to change the judge windows before play
     std::uint8_t* ATTRACT_SELECT_FN;      // picks the next attract demo chart
     std::uint8_t* GET_PLAY_OPTIONS_FN;    // returns player options
+    std::uint8_t* PACEMAKER_TARGET_FN;    // returns the final EX score of the active pacemaker (rcx = PLAY_STATE)
     std::uint8_t* SPRITE_DRAW_FN;         // creates a named sprite at its native position and layer
     std::uint8_t* JUDGE_APPLY_FN;         // applies a note judgment; used to obtain ms timing info
     std::uint8_t* JUDGE_DISPLAY_FN;       // updates judge, combo, fast/slow to be drawn
@@ -100,6 +102,14 @@ struct offsets
     std::uint8_t* PLAY_STATE;             // bm2dx::play_state_t
     std::uint8_t* PLAY_SESSION;           // bm2dx::play_session_t
     std::uint8_t* DEAD_STATE;             // bm2dx::dead_state_t
+
+    // layout: field displacements that moved between game versions. The
+    // defaults are the 2025082500 ones, so older files can leave them out.
+    std::uintptr_t PLAY_STATE_STRIDE = 0x368;         // distance between the two players' counters
+    std::uintptr_t PLAY_STATE_NOTE_CURRENT = 0x1C;    // notes that have passed so far
+    std::uintptr_t PLAY_STATE_NOTE_TOTAL = 0x20;      // notes in the chart
+    std::uintptr_t PLAY_SESSION_IN_GAMEPLAY = 0x54;   // set while a chart is being played
+    std::uintptr_t PLAY_OPTIONS_STRIDE = 0xAC;        // size of one player option profile
 };
 
 auto inline resolve_offsets(std::uint8_t* base) -> std::optional<offsets>

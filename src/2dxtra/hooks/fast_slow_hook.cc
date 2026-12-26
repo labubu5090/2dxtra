@@ -142,7 +142,7 @@ namespace iidxtra::fast_slow_hook
     auto separate_scratch(const int player) -> bool
     {
         constexpr auto profiles_offset = 0x08;
-        constexpr auto profile_stride = 0xac;
+        const auto profile_stride = bm2dx::addr->PLAY_OPTIONS_STRIDE;
         constexpr auto separate_scratch_offset = 0x64;
 
         // Profiles 0/1 are P1/P2 single play.

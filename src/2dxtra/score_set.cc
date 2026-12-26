@@ -1,3 +1,4 @@
+#include <algorithm>
 #include <windows.h>
 #include "log.h"
 #include "chart_set.h"
@@ -29,6 +30,11 @@ namespace iidxtra::score_set
 	bm2dx::game_score_t* stock_p2 = nullptr;
 	bm2dx::game_score_t* stock_rivals_p1 = nullptr;
 	bm2dx::game_score_t* stock_rivals_p2 = nullptr;
+
+	// Whether the game's tables currently hold a custom chart set's scores.
+	// While this is false the tables are the player's real scores: they are
+	// only ever read, and the backup is taken right before replacing them.
+	auto replaced = false;
 
 	auto init() -> bool
 	{
@@ -73,19 +79,48 @@ namespace iidxtra::score_set
 		if (bm2dx::state == nullptr || bm2dx::scores[0] == nullptr || bm2dx::rival_scores[0] == nullptr)
 			return;
 
+		// The tables hold custom scores, copying them would lose the real ones.
+		if (replaced)
+			return;
+
 		log::debug("Copying scores for default charts...");
 
-		if (bm2dx::state->p1_active)
+		CopyMemory(stock_p1, bm2dx::scores[0], bm2dx::player_scores_size());
+		CopyMemory(stock_p2, bm2dx::scores[1], bm2dx::player_scores_size());
+		CopyMemory(stock_rivals_p1, bm2dx::rival_scores[0], bm2dx::rival_scores_size());
+		CopyMemory(stock_rivals_p2, bm2dx::rival_scores[1], bm2dx::rival_scores_size());
+	}
+
+	auto store_stock_result(const int player, const bm2dx::play_style style,
+	                        const std::uint32_t music_id, const int difficulty) -> void
+	{
+		// Nothing to do when the tables are the real thing.
+		if (!replaced || stock_p1 == nullptr || difficulty < 0 || difficulty >= 5)
+			return;
+
+		auto const* const played = bm2dx::player_score(player, style, music_id);
+
+		if (played == nullptr || !played->is_populated)
+			return;
+
+		auto& stock = (player == 0 ? stock_p1: stock_p2)
+			[static_cast<std::size_t>(style) * bm2dx::max_entries() + music_id];
+
+		// Same defaults the game uses for a song without any scores.
+		if (!stock.is_populated)
 		{
-			CopyMemory(stock_p1, bm2dx::scores[0], bm2dx::player_scores_size());
-			CopyMemory(stock_rivals_p1, bm2dx::rival_scores[0], bm2dx::rival_scores_size());
+			std::ranges::fill(stock.score, -1);
+			std::ranges::fill(stock.miss, -1);
+			std::ranges::fill(stock.clear, static_cast<std::int8_t>(-1));
+			stock.is_populated = 1;
 		}
 
-		if (bm2dx::state->p2_active)
-		{
-			CopyMemory(stock_p2, bm2dx::scores[1], bm2dx::player_scores_size());
-			CopyMemory(stock_rivals_p2, bm2dx::rival_scores[1], bm2dx::rival_scores_size());
-		}
+		stock.score[difficulty] = std::max(stock.score[difficulty], played->score[difficulty]);
+		stock.clear[difficulty] = std::max(stock.clear[difficulty], played->clear[difficulty]);
+
+		if (played->miss[difficulty] != -1 &&
+		    (stock.miss[difficulty] == -1 || played->miss[difficulty] < stock.miss[difficulty]))
+			stock.miss[difficulty] = played->miss[difficulty];
 	}
 
 	auto clear_stock() -> void
@@ -125,21 +160,22 @@ namespace iidxtra::score_set
 		// Copy default scores back in if there's no custom chart set active.
 		if (chart_set::active.empty())
 		{
-			// Simply restore from the backed up network score sets.
-			if (bm2dx::state->p1_active)
-			{
-				CopyMemory(bm2dx::scores[0], stock_p1, bm2dx::player_scores_size());
-				CopyMemory(bm2dx::rival_scores[0], stock_rivals_p1, bm2dx::rival_scores_size());
-			}
+			// The real scores are still in place if they were never replaced.
+			if (!replaced)
+				return;
 
-			if (bm2dx::state->p2_active)
-			{
-				CopyMemory(bm2dx::scores[1], stock_p2, bm2dx::player_scores_size());
-				CopyMemory(bm2dx::rival_scores[1], stock_rivals_p2, bm2dx::rival_scores_size());
-			}
+			CopyMemory(bm2dx::scores[0], stock_p1, bm2dx::player_scores_size());
+			CopyMemory(bm2dx::scores[1], stock_p2, bm2dx::player_scores_size());
+			CopyMemory(bm2dx::rival_scores[0], stock_rivals_p1, bm2dx::rival_scores_size());
+			CopyMemory(bm2dx::rival_scores[1], stock_rivals_p2, bm2dx::rival_scores_size());
 
+			replaced = false;
 			return;
 		}
+
+		// Keep the real scores before they are replaced.
+		backup();
+		replaced = true;
 
 		// Clear all stock scores in advance, rather than X times.
 		ZeroMemory(bm2dx::scores[0], bm2dx::player_scores_size());

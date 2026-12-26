@@ -32,5 +32,10 @@ namespace iidxtra::score_set
 	auto clear_stock() -> void;
 	auto uninit() -> void;
 	auto backup() -> void;
+
+	// Records a result on a default chart that was played while a custom
+	// chart set's scores are in the game's tables.
+	auto store_stock_result(int player, bm2dx::play_style style, std::uint32_t music_id, int difficulty) -> void;
+
 	auto reload_all() -> void;
 }

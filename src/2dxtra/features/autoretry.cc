@@ -43,18 +43,29 @@ namespace iidxtra::autoretry
     auto text_render_hook(const target_destination type, std::uintptr_t& result) -> void
     {
         auto const* const dead = bm2dx::dead_state;
-        auto& player = bm2dx::play_state->players[!dead->p1 ? 0: 1];
+        auto const player = bm2dx::play_progress(!dead->p1 ? 0: 1);
 
-        // Pacemaker score target is not set if the 'MY BEST' type is used.
-        // In this case, we'll use the current score PB instead.
         auto score = player.ex_score;
+        auto score_target = std::int32_t {};
 
-        if (bm2dx::play_session->pacemaker_type_id == bm2dx::pacemaker_type::MY_BEST)
-            score = static_cast<std::int32_t>(bm2dx::play_session->current_score_pb);
+        if (bm2dx::addr->PACEMAKER_TARGET_FN != nullptr)
+        {
+            // The game resolves every pacemaker type here, 'MY BEST' included.
+            score_target = reinterpret_cast<std::int32_t (*) (void*)>
+                (bm2dx::addr->PACEMAKER_TARGET_FN)(bm2dx::play_state);
+        }
+        else
+        {
+            // Pacemaker score target is not set if the 'MY BEST' type is used.
+            // In this case, we'll use the current score PB instead.
+            if (bm2dx::play_session->pacemaker_type_id == bm2dx::pacemaker_type::MY_BEST)
+                score = static_cast<std::int32_t>(bm2dx::play_session->current_score_pb);
+
+            score_target = static_cast<std::int32_t>(bm2dx::play_state->pacemaker_target);
+        }
 
         // Given our current progress in the chart, calculate the best possible score we can get.
         auto const best_score = get_max_score(player.note_current, player.note_total, score);
-        auto const score_target = static_cast<std::int32_t>(bm2dx::play_state->pacemaker_target);
 
         // Update the target text in the graph.
         if (type == destination && target != target_mode::Off)
@@ -85,7 +96,8 @@ namespace iidxtra::autoretry
 		if (bm2dx::addr->GHOST_TARGET_FN == nullptr || bm2dx::addr->GRAPH_TARGET_FN == nullptr ||
 		    bm2dx::addr->GRAPH_CONDITION == nullptr || bm2dx::addr->RETRY_CHECK_A == nullptr ||
 		    bm2dx::addr->RETRY_CHECK_B == nullptr || bm2dx::addr->FAIL_ANIMATION_FN == nullptr ||
-		    bm2dx::addr->FAIL_PLAY_SFX_FN == nullptr || bm2dx::addr->FAIL_DURATION_JMP == nullptr)
+		    bm2dx::addr->FAIL_PLAY_SFX_FN == nullptr || bm2dx::addr->FAIL_DURATION_JMP == nullptr ||
+		    bm2dx::play_state == nullptr || bm2dx::play_session == nullptr || bm2dx::dead_state == nullptr)
 			return;
 
         // Handle the core functionality, as well as altering the target or ghost text.

@@ -97,7 +97,7 @@ namespace iidxtra::input_hook
 				{
 					// second tap occurred within the window
 					// check if we're allowed to open the gui
-					if (!gui::visible && gui::play_lock_state && bm2dx::play_session && bm2dx::play_session->in_gameplay)
+					if (!gui::visible && gui::play_lock_state && bm2dx::in_gameplay())
 						log::print("Menu is currently unavailable");
 					else
 						gui::visible = !gui::visible;

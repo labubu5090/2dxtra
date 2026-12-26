@@ -305,7 +305,7 @@ namespace iidxtra::gui::main_window
                         {
                             ImGui::Text("Dark Mode");
                             ImGui::SameLine(300);
-                            ImGui::BeginDisabled((bm2dx::play_session != nullptr && bm2dx::play_session->in_gameplay));
+                            ImGui::BeginDisabled(bm2dx::in_gameplay());
                             if (ImGui::Checkbox("##DarkMode", &play_visuals::dark_mode))
                                 play_visuals::update_dark_mode();
                             ImGui::EndDisabled();
@@ -319,7 +319,7 @@ namespace iidxtra::gui::main_window
                         {
                             ImGui::Text("Disable Measure Lines");
                             ImGui::SameLine(300);
-                            ImGui::BeginDisabled((bm2dx::play_session != nullptr && bm2dx::play_session->in_gameplay));
+                            ImGui::BeginDisabled(bm2dx::in_gameplay());
                             if (ImGui::Checkbox("##HideMeasureLines", &play_visuals::no_measure_lines))
                                 play_visuals::update_no_measure_lines();
                             ImGui::EndDisabled();
@@ -333,7 +333,7 @@ namespace iidxtra::gui::main_window
                         {
                             ImGui::Text("Disable BPM Gradient");
                             ImGui::SameLine(300);
-                            ImGui::BeginDisabled((bm2dx::play_session != nullptr && bm2dx::play_session->in_gameplay));
+                            ImGui::BeginDisabled(bm2dx::in_gameplay());
                             if (ImGui::Checkbox("##HideBPMGradient", &play_visuals::no_bpm_gradient))
                                 play_visuals::update_no_bpm_gradient();
                             ImGui::EndDisabled();
@@ -345,7 +345,7 @@ namespace iidxtra::gui::main_window
                     {
                         ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(0.0f, -5.0f));
                         {
-                            ImGui::BeginDisabled(!fast_slow_hook::available() || (bm2dx::play_session != nullptr && bm2dx::play_session->in_gameplay));
+                            ImGui::BeginDisabled(!fast_slow_hook::available() || bm2dx::in_gameplay());
                             ImGui::Text("FAST/SLOW ms");
                             ImGui::SameLine(300);
                             if (ImGui::Checkbox("##MillisecondFastSlow", &fast_slow_display::enabled))

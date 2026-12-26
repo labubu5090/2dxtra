@@ -41,18 +41,22 @@ namespace iidxtra::stage_result_hook
 		if (bm2dx::state == nullptr || bm2dx::scores[0] == nullptr || bm2dx::scores[1] == nullptr)
 			return result;
 
-		// The function we're hooking here is called AFTER the game has updated bm2dx::scores.
-		// Backup the entire score structure for scores set on default charts.
-		if (bm2dx::state->p1_active && chart_load_hook::last_chart_id_p1.empty())
-            CopyMemory(score_set::stock_p1, bm2dx::scores[0], bm2dx::player_scores_size());
-
-        if (bm2dx::state->p2_active && chart_load_hook::last_chart_id_p2.empty())
-            CopyMemory(score_set::stock_p2, bm2dx::scores[1], bm2dx::player_scores_size());
-
 		if (bm2dx::state->active_music == nullptr)
 			return result;
 
 		auto const music_id = static_cast<std::uint32_t>(bm2dx::state->active_music->id);
+
+		// The function we're hooking here is called AFTER the game has updated bm2dx::scores.
+		// Results on default charts belong to the real scores, even with a chart set active.
+		{
+			auto const style = bm2dx::state->play_style == 0 ? bm2dx::play_style::SP: bm2dx::play_style::DP;
+
+			if (bm2dx::state->p1_active && chart_load_hook::last_chart_id_p1.empty())
+				score_set::store_stock_result(0, style, music_id, bm2dx::state->p1_difficulty);
+
+			if (bm2dx::state->p2_active && chart_load_hook::last_chart_id_p2.empty())
+				score_set::store_stock_result(1, style, music_id, bm2dx::state->p2_difficulty);
+		}
 
 		auto score_p1 = get_custom_chart_score(chart_load_hook::last_chart_id_p1);
 		auto score_p2 = get_custom_chart_score(chart_load_hook::last_chart_id_p2);

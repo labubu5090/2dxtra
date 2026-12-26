@@ -21,6 +21,14 @@ namespace iidxtra::play_visuals
 
     auto update_dark_mode() -> void
     {
+        // IIDX 34 has the dark play frame built in behind a debug check, so
+        // the branch that skips it has to fall through instead of being taken.
+        if (bm2dx::addr->DARK_MODE_GATE != nullptr)
+        {
+            auto static gate = util::code_patch { bm2dx::addr->DARK_MODE_GATE, { 0x90, 0x90 } };
+            return dark_mode ? gate.enable(): gate.disable();
+        }
+
         if (bm2dx::addr->DARK_MODE_PATCH == nullptr)
             return;
 

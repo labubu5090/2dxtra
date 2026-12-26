@@ -88,6 +88,34 @@ namespace bm2dx
 		return rival_scores[player] + slot + music_id;
 	}
 
+	auto play_progress(const int player) -> play_progress_t
+	{
+		if (play_state == nullptr || player < 0 || player > 1)
+			return {};
+
+		auto const* const counters = reinterpret_cast<const std::uint8_t*>(play_state)
+			+ addr->PLAY_STATE_STRIDE * player;
+
+		auto const read = [&] (const std::uintptr_t offset)
+		{
+			auto value = std::int32_t {};
+			std::memcpy(&value, counters + offset, sizeof(value));
+			return value;
+		};
+
+		return {
+			.ex_score     = read(offsetof(play_state_t, players)),
+			.note_current = read(addr->PLAY_STATE_NOTE_CURRENT),
+			.note_total   = read(addr->PLAY_STATE_NOTE_TOTAL),
+		};
+	}
+
+	auto in_gameplay() -> bool
+	{
+		return play_session != nullptr
+			&& reinterpret_cast<const std::uint8_t*>(play_session)[addr->PLAY_SESSION_IN_GAMEPLAY] != 0;
+	}
+
 	auto music_first(music_data_t* data) -> music_entry_t*
 	{
 		if (data == nullptr)
